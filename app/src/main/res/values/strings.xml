@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Campus Complaint Management System</string>
+    <string name="app_short_name">Campus Complaints</string>
+
+    <!-- Home Screen -->
+    <string name="welcome_title">Welcome to Campus Complaint Portal</string>
+    <string name="welcome_subtitle">Report campus issues quickly and track their resolution status in real time.</string>
+    <string name="option_student_title">Student Complaint</string>
+    <string name="option_student_desc">Submit a new complaint or view the status of your submitted complaints.</string>
+    <string name="option_admin_title">Admin Panel</string>
+    <string name="option_admin_desc">Monitor dashboard statistics, search, filter, update, and resolve complaints.</string>
+    <string name="home_footer_note">Direct Access • No Login Required</string>
+
+    <!-- Student Complaint Form -->
+    <string name="student_portal_title">Student Complaint</string>
+    <string name="student_portal_subtitle">Fill in the details below to submit your complaint</string>
+    <string name="btn_my_complaints">My Complaints</string>
+    <string name="label_student_name">Student Name *</string>
+    <string name="label_enrollment_number">Enrollment Number *</string>
+    <string name="label_department">Department *</string>
+    <string name="label_semester">Semester *</string>
+    <string name="label_category">Complaint Category *</string>
+    <string name="label_subject">Complaint Subject *</string>
+    <string name="label_description">Complaint Description *</string>
+    <string name="label_complaint_date">Complaint Date (Auto-generated)</string>
+    <string name="btn_submit_complaint">Submit Complaint</string>
+    <string name="btn_clear_form">Clear</string>
+
+    <!-- My Complaints -->
+    <string name="my_complaints_title">My Complaints</string>
+    <string name="my_complaints_subtitle">Track your submitted complaints and latest status updates</string>
+    <string name="hint_filter_enrollment">Search by Enrollment No., ID or Subject…</string>
+    <string name="empty_student_complaints_title">No Complaints Found</string>
+    <string name="empty_student_complaints_desc">You have not submitted any complaints yet, or no complaint matches your search.</string>
+    <string name="btn_submit_new_complaint">Submit New Complaint</string>
+
+    <!-- Admin Dashboard -->
+    <string name="admin_dashboard_title">Admin Dashboard</string>
+    <string name="admin_dashboard_subtitle">Manage and resolve all campus complaints</string>
+    <string name="stat_total">Total Complaints</string>
+    <string name="stat_pending">Pending</string>
+    <string name="stat_in_progress">In Progress</string>
+    <string name="stat_resolved">Resolved</string>
+    <string name="stat_rejected_format">Rejected: %d</string>
+    <string name="hint_admin_search">Search by Complaint ID or Student Name…</string>
+    <string name="label_filter_category">Category</string>
+    <string name="label_filter_status">Status</string>
+    <string name="btn_clear_filters">Clear Filters</string>
+    <string name="all_categories">All Categories</string>
+    <string name="all_statuses">All</string>
+    <string name="empty_admin_complaints_title">No Matching Complaints</string>
+    <string name="empty_admin_complaints_desc">No complaints match your current search or filter criteria.</string>
+
+    <!-- Complaint Details -->
+    <string name="details_title">Complaint Details</string>
+    <string name="section_student_info">Student Information</string>
+    <string name="section_complaint_info">Complaint Information</string>
+    <string name="section_status_tracker">Resolution Progress</string>
+    <string name="section_admin_actions">Admin Management</string>
+    <string name="label_select_status">Update Complaint Status</string>
+    <string name="btn_update_status">Update Status</string>
+    <string name="btn_edit_complaint">Edit Details</string>
+    <string name="btn_delete_complaint">Delete Complaint</string>
+
+    <!-- Validation & Messages -->
+    <string name="error_required">This field is required</string>
+    <string name="error_description_short">Please describe the issue in at least 10 characters</string>
+    <string name="error_subject_short">Please enter a brief subject (at least 4 characters)</string>
+    <string name="msg_complaint_submitted">Complaint Submitted Successfully!</string>
+    <string name="msg_status_updated">Complaint status updated successfully</string>
+    <string name="msg_complaint_updated">Complaint details updated successfully</string>
+    <string name="msg_complaint_deleted">Complaint deleted successfully</string>
+    <string name="msg_save_failed">Failed to save changes. Please try again.</string>
+
+    <!-- Dropdown Arrays -->
+    <string-array name="complaint_categories">
+        <item>Classroom</item>
+        <item>Laboratory</item>
+        <item>Library</item>
+        <item>Hostel</item>
+        <item>Electricity</item>
+        <item>Water Supply</item>
+        <item>Cleanliness</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="complaint_categories_filter">
+        <item>All Categories</item>
+        <item>Classroom</item>
+        <item>Laboratory</item>
+        <item>Library</item>
+        <item>Hostel</item>
+        <item>Electricity</item>
+        <item>Water Supply</item>
+        <item>Cleanliness</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="complaint_statuses">
+        <item>Pending</item>
+        <item>In Progress</item>
+        <item>Resolved</item>
+        <item>Rejected</item>
+    </string-array>
+
+    <string-array name="semesters">
+        <item>Semester 1</item>
+        <item>Semester 2</item>
+        <item>Semester 3</item>
+        <item>Semester 4</item>
+        <item>Semester 5</item>
+        <item>Semester 6</item>
+        <item>Semester 7</item>
+        <item>Semester 8</item>
+    </string-array>
+
+    <string-array name="departments">
+        <item>Computer Applications (BCA)</item>
+        <item>Master of Computer Applications (MCA)</item>
+        <item>Computer Science</item>
+        <item>Information Technology</item>
+        <item>Business Administration (BBA)</item>
+        <item>Commerce (B.Com)</item>
+        <item>Science (B.Sc)</item>
+        <item>Arts (B.A)</item>
+        <item>Engineering (B.Tech)</item>
+        <item>Other</item>
+    </string-array>
+
+    <!-- About & Support Section -->
+    <string name="about_title">About &amp; Support</string>
+    <string name="about_subtitle">Project team, guide &amp; privacy notice</string>
+    <string name="about_banner_title">Campus Complaint</string>
+    <string name="about_banner_subtitle">Project Team • Marwadi University</string>
+    <string name="section_dev_team">DEVELOPMENT TEAM</string>
+
+    <string name="dev_manish_name">Manish Kumar</string>
+    <string name="dev_manish_enrollment">Enrollment: 92400527202</string>
+    <string name="dev_manish_github">https://github.com/manish127899</string>
+    <string name="dev_manish_linkedin">https://linkedin.com/in/manish-kumar-182768330</string>
+
+    <string name="dev_milan_name">Milan Kumar</string>
+    <string name="dev_milan_enrollment">Enrollment: 92400527188</string>
+    <string name="dev_milan_github">https://github.com/milankumar127571-jpg</string>
+    <string name="dev_milan_linkedin">https://www.linkedin.com/in/milan-kumar-a79a313b0</string>
+
+    <string name="btn_github">GitHub</string>
+    <string name="btn_linkedin">LinkedIn</string>
+    <string name="msg_no_browser">No browser or supported app found to open this link.</string>
+
+    <string name="label_project_guide">PROJECT GUIDE</string>
+    <string name="project_guide_name">Prof. Hardik Chavda</string>
+    <string name="project_guide_university">Marwadi University</string>
+
+    <string name="privacy_card_title">Privacy &amp; Data Notice</string>
+    <string name="privacy_card_subtitle">How your complaint data is used &amp; stored</string>
+    <string name="about_footer_version">Campus Complaint • Version 1.0</string>
+
+    <!-- Privacy & Data Notice Screen -->
+    <string name="privacy_screen_title">Privacy &amp; Data Notice</string>
+    <string name="privacy_intro">This notice explains clearly how complaint information is collected, stored, and accessed in Campus Complaint Management System (Version 1.0).</string>
+
+    <string name="privacy_sec1_title">Student Complaint Information</string>
+    <string name="privacy_sec1_body">When a complaint is submitted, the app records the complaint ID, category, subject, description, submission date, and current status so campus issues can be tracked clearly from submission to resolution.</string>
+
+    <string name="privacy_sec2_title">Enrollment Number &amp; Personal Details</string>
+    <string name="privacy_sec2_body">Your name, enrollment number, department, and semester are collected solely to identify who raised the complaint and help the administration review or follow up on the reported issue.</string>
+
+    <string name="privacy_sec3_title">Local SQLite Database Storage</string>
+    <string name="privacy_sec3_body">All complaint records are stored locally on this device inside an SQLite database (campus_complaints.db). This application does not upload or transmit complaint data to any external server or cloud service.</string>
+
+    <string name="privacy_sec4_title">Complaint Status Management</string>
+    <string name="privacy_sec4_body">Through the Admin Panel, complaint statuses can be updated between Pending, In Progress, Resolved, and Rejected. Administrators can also edit or permanently delete complaint records. Status updates appear directly in the My Complaints screen.</string>
+
+    <string name="privacy_sec5_title">Data Access &amp; Privacy Limitations</string>
+    <string name="privacy_sec5_body">This academic version does not include user login, authentication, or access control. Anyone with access to this device and app can open the Admin Panel to view, modify, or delete stored complaints. Additionally, the local SQLite database is not encrypted. Clearing the app data or uninstalling the application will permanently remove all stored complaints.</string>
+</resources>
