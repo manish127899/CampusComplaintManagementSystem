@@ -17,7 +17,7 @@ An Android application built using **Java**, **XML**, **Material Design 3**, and
 - **UI:** XML with Material Design 3
 - **Database:** SQLite (`campus_complaints.db`)
 - **Min SDK:** Android 7.0 (API 24)
-- **Target / Compile SDK:** API 35
+- **Target / Compile SDK:** API 37
 
 ## Development Team — Marwadi University
 
