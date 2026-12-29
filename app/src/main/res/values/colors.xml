@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary Blue Palette -->
+    <color name="blue_primary">#1565C0</color>
+    <color name="blue_primary_dark">#0D47A1</color>
+    <color name="blue_primary_light">#1E88E5</color>
+    <color name="blue_accent">#2979FF</color>
+    <color name="blue_soft_bg">#E3F2FD</color>
+    <color name="blue_tint_bg">#EFF6FF</color>
+    <color name="blue_gradient_start">#0D47A1</color>
+    <color name="blue_gradient_end">#1E88E5</color>
+    <color name="blue_border">#BFDBFE</color>
+
+    <!-- Neutral Surfaces & Text -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="screen_background">#F4F7FC</color>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="input_surface">#F8FAFC</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_hint">#94A3B8</color>
+    <color name="divider_color">#E2E8F0</color>
+
+    <!-- Status Colors (Text/Indicator + Soft Background) -->
+    <color name="status_pending">#D97706</color>
+    <color name="status_pending_bg">#FEF3C7</color>
+    <color name="status_in_progress">#1D4ED8</color>
+    <color name="status_in_progress_bg">#DBEAFE</color>
+    <color name="status_resolved">#15803D</color>
+    <color name="status_resolved_bg">#DCFCE7</color>
+    <color name="status_rejected">#DC2626</color>
+    <color name="status_rejected_bg">#FEE2E2</color>
+
+    <!-- Category / Misc -->
+    <color name="admin_indigo">#1E3A8A</color>
+    <color name="admin_indigo_bg">#E0E7FF</color>
+    <color name="danger_red">#DC2626</color>
+    <color name="danger_red_soft">#FEE2E2</color>
+
+    <!-- About & Support Screen Colors -->
+    <color name="navy_banner_start">#0A2540</color>
+    <color name="navy_banner_end">#1A4578</color>
+    <color name="cream_card_bg">#FFF8E7</color>
+    <color name="cream_card_border">#F2DCAB</color>
+    <color name="cream_label_text">#9A6B16</color>
+    <color name="cream_icon_bg">#FDECC8</color>
+    <color name="github_button_bg">#1F2937</color>
+    <color name="linkedin_button_bg">#0A66C2</color>
+    <color name="shield_icon_bg">#E6F0FF</color>
+</resources>
