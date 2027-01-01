@@ -22,6 +22,9 @@ public class AboutActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
+        MainActivity.applyToolbarInsets(findViewById(R.id.topToolbar));
+        new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(true);
 
         // Back arrow navigation
         ImageButton btnBackAbout = findViewById(R.id.btnBackAbout);

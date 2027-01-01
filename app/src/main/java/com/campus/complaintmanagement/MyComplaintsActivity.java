@@ -36,6 +36,7 @@ public class MyComplaintsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_complaints);
+        MainActivity.applyToolbarInsets(findViewById(R.id.topToolbar));
 
         databaseHelper = new DatabaseHelper(this);
 

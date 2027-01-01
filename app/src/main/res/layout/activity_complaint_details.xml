@@ -8,6 +8,7 @@
 
     <!-- Top Blue Toolbar -->
     <LinearLayout
+        android:id="@+id/topToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_toolbar_gradient"

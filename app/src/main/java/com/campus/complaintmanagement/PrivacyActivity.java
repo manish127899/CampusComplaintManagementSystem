@@ -15,6 +15,9 @@ public class PrivacyActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_privacy);
+        MainActivity.applyToolbarInsets(findViewById(R.id.topToolbar));
+        new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(true);
 
         // Return to About & Support screen when back arrow is clicked
         ImageButton btnBackPrivacy = findViewById(R.id.btnBackPrivacy);
