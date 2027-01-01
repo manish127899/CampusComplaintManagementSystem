@@ -54,6 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_badge_rounded"
+            android:backgroundTint="#FEE2E2"
             android:paddingStart="10dp"
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
@@ -61,8 +62,7 @@
             android:text="Rejected: 0"
             android:textColor="@color/status_rejected"
             android:textSize="11sp"
-            android:textStyle="bold"
-            android:backgroundTint="#FEE2E2" />
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Scrollable Dashboard + Complaint List -->
@@ -84,7 +84,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <!-- Total Complaints Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardStatTotal"
                     android:layout_width="0dp"
@@ -124,7 +123,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Pending Complaints Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardStatPending"
                     android:layout_width="0dp"
@@ -172,7 +170,6 @@
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
-                <!-- In Progress Complaints Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardStatInProgress"
                     android:layout_width="0dp"
@@ -213,7 +210,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Resolved Complaints Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardStatResolved"
                     android:layout_width="0dp"
@@ -255,11 +251,51 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- Easy Category-Wise Overview & Quick Switcher -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/section_manage_by_category"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tap a card to filter"
+                    android:textColor="@color/text_hint"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layoutCategoryCards"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="4dp" />
+            </HorizontalScrollView>
+
             <!-- Search & Filter Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
@@ -272,7 +308,7 @@
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <!-- Search by Complaint ID or Student Name -->
+                    <!-- Search by Complaint ID, Student Name or Enrollment -->
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.Campus.TextInputLayout"
                         android:layout_width="match_parent"
@@ -288,6 +324,24 @@
                             android:imeOptions="actionSearch"
                             android:inputType="text"
                             android:maxLines="1" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Department Filter Dropdown -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Campus.ExposedDropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:hint="@string/label_filter_department">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/actvFilterDepartment"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:cursorVisible="false"
+                            android:focusable="false"
+                            android:inputType="none"
+                            android:text="@string/all_departments" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <!-- Category Filter Dropdown -->
@@ -364,6 +418,66 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Quick Category Bulk Action Bar (shown when Category or Department is selected) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCategoryManageBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/blue_tint_bg"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/blue_border"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvManageBarTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Managing: Classroom"
+                            android:textColor="@color/blue_primary_dark"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvManageBarSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="75 matching complaints"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBulkUpdateStatus"
+                        style="@style/Widget.Campus.Button.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="38dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minHeight="0dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="@string/btn_bulk_update"
+                        android:textSize="12sp"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Results Header + Clear Filters -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -405,6 +519,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false" />
+
+            <!-- Pagination Button (keeps dashboard fast with 600+ complaints) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLoadMore"
+                style="@style/Widget.Campus.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/btn_load_more"
+                android:visibility="gone" />
 
             <!-- Empty State -->
             <LinearLayout

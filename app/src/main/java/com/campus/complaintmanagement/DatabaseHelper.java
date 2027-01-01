@@ -9,18 +9,20 @@ import android.database.sqlite.SQLiteOpenHelper;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 /**
  * SQLite database helper for permanent local storage of campus complaints.
- * Provides full CRUD operations, unique ID generation, status counts, and search/filter queries.
+ * Seeds 60 realistic complaints per department (10 departments = 600 total)
+ * inside a single fast transaction, and provides CRUD, filtering, and
+ * category-wise management helpers.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "campus_complaints.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
+    public static final int TARGET_PER_DEPARTMENT = 60;
 
     // Table and Column Names
     public static final String TABLE_COMPLAINTS = "complaints";
@@ -41,6 +43,49 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String STATUS_IN_PROGRESS = "In Progress";
     public static final String STATUS_RESOLVED = "Resolved";
     public static final String STATUS_REJECTED = "Rejected";
+
+    // All 10 Campus Departments
+    public static final String[] DEPARTMENTS = {
+            "Computer Applications (BCA)",
+            "Master of Computer Applications (MCA)",
+            "Computer Science",
+            "Information Technology",
+            "Business Administration (BBA)",
+            "Commerce (B.Com)",
+            "Science (B.Sc)",
+            "Arts (B.A)",
+            "Engineering (B.Tech)",
+            "Other"
+    };
+
+    private static final String[] DEPARTMENT_PREFIXES = {
+            "BCA", "MCA", "CSE", "IT", "BBA", "BCOM", "BSC", "BA", "BTECH", "OTH"
+    };
+
+    // All 8 Complaint Categories
+    public static final String[] CATEGORIES = {
+            "Classroom",
+            "Laboratory",
+            "Library",
+            "Hostel",
+            "Electricity",
+            "Water Supply",
+            "Cleanliness",
+            "Other"
+    };
+
+    private static final String[] FIRST_NAMES = {
+            "Aarav", "Priya", "Rohan", "Sneha", "Aditya", "Ananya", "Vivaan", "Kavya",
+            "Arjun", "Diya", "Karan", "Meera", "Rahul", "Isha", "Siddharth", "Pooja",
+            "Harsh", "Neha", "Dev", "Tanvi", "Yash", "Riya", "Manish", "Milan",
+            "Nikhil", "Shreya", "Om", "Aditi", "Kunal", "Simran"
+    };
+
+    private static final String[] LAST_NAMES = {
+            "Sharma", "Verma", "Patel", "Nair", "Kumar", "Gupta", "Mehta", "Joshi",
+            "Singh", "Desai", "Shah", "Yadav", "Chauhan", "Rathore", "Pandey", "Trivedi",
+            "Mishra", "Bhatt", "Thakur", "Kulkarni"
+    };
 
     private static final String CREATE_TABLE_COMPLAINTS =
             "CREATE TABLE " + TABLE_COMPLAINTS + " ("
@@ -64,103 +109,214 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(CREATE_TABLE_COMPLAINTS);
-        seedSampleComplaints(db);
+        ensureDepartmentSeedCounts(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_COMPLAINTS);
-        onCreate(db);
+        // Preserve any user-submitted complaints and top up each department to 60 complaints
+        ensureDepartmentSeedCounts(db);
     }
 
     /**
-     * Inserts a few realistic sample complaints when the database is first created
-     * so the dashboard and lists are immediately meaningful for demonstration.
+     * Ensures every department has at least TARGET_PER_DEPARTMENT (60) complaints
+     * using a single SQLite transaction for fast startup performance.
      */
-    private void seedSampleComplaints(SQLiteDatabase db) {
-        int year = Calendar.getInstance().get(Calendar.YEAR);
-        String today = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(new Date());
-
-        insertSeedRow(db, "CMP-" + year + "-0001", "Aarav Sharma", "BCA2024015",
-                "Computer Applications (BCA)", "Semester 4", "Classroom",
-                "Projector not working in Room 204",
-                "The ceiling projector in Room 204 is not turning on during morning lectures. Please inspect the HDMI cable and power adapter.",
-                today, STATUS_PENDING);
-
-        insertSeedRow(db, "CMP-" + year + "-0002", "Priya Verma", "BCA2024032",
-                "Computer Applications (BCA)", "Semester 6", "Laboratory",
-                "Lab 2 internet disconnection issue",
-                "Ten computers in the right row of Computer Lab 2 lose Wi-Fi/LAN connectivity frequently during practical exams.",
-                today, STATUS_IN_PROGRESS);
-
-        insertSeedRow(db, "CMP-" + year + "-0003", "Rohan Patel", "MCA2025008",
-                "Master of Computer Applications (MCA)", "Semester 2", "Water Supply",
-                "Water cooler filter needs cleaning",
-                "The drinking water cooler near the central library entrance has slow flow and requires filter replacement.",
-                today, STATUS_RESOLVED);
-
-        insertSeedRow(db, "CMP-" + year + "-0004", "Sneha Nair", "BBA2024041",
-                "Business Administration (BBA)", "Semester 4", "Library",
-                "Request for extra exam hours",
-                "Requesting the reading hall to remain open until midnight on weekends without additional staff allocation.",
-                today, STATUS_REJECTED);
-    }
-
-    private void insertSeedRow(SQLiteDatabase db,
-                               String complaintId,
-                               String studentName,
-                               String enrollmentNumber,
-                               String department,
-                               String semester,
-                               String category,
-                               String subject,
-                               String description,
-                               String complaintDate,
-                               String status) {
-        ContentValues values = new ContentValues();
-        values.put(COL_COMPLAINT_ID, complaintId);
-        values.put(COL_STUDENT_NAME, studentName);
-        values.put(COL_ENROLLMENT_NUMBER, enrollmentNumber);
-        values.put(COL_DEPARTMENT, department);
-        values.put(COL_SEMESTER, semester);
-        values.put(COL_CATEGORY, category);
-        values.put(COL_SUBJECT, subject);
-        values.put(COL_DESCRIPTION, description);
-        values.put(COL_COMPLAINT_DATE, complaintDate);
-        values.put(COL_STATUS, status);
-        db.insert(TABLE_COMPLAINTS, null, values);
-    }
-
-    /**
-     * Generates a unique Complaint ID in format CMP-YYYY-XXXX (e.g., CMP-2026-0005).
-     */
-    public String generateUniqueComplaintId() {
+    private void ensureDepartmentSeedCounts(SQLiteDatabase db) {
         int year = Calendar.getInstance().get(Calendar.YEAR);
         String prefix = "CMP-" + year + "-";
-        int nextNumber = 1;
+        int nextSeq = getMaxComplaintSequence(db, prefix) + 1;
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault());
 
-        SQLiteDatabase db = this.getReadableDatabase();
+        db.beginTransaction();
+        try {
+            for (int d = 0; d < DEPARTMENTS.length; d++) {
+                String department = DEPARTMENTS[d];
+                String deptPrefix = DEPARTMENT_PREFIXES[d];
+                int existing = getDepartmentCountInternal(db, department);
+                int toAdd = TARGET_PER_DEPARTMENT - existing;
+
+                for (int i = 0; i < toAdd; i++) {
+                    int idx = existing + i; // 0..59 within department
+                    int globalIdx = d * TARGET_PER_DEPARTMENT + idx;
+
+                    String complaintId = String.format(Locale.US, "%s%04d", prefix, nextSeq++);
+                    String firstName = FIRST_NAMES[(globalIdx + d) % FIRST_NAMES.length];
+                    String lastName = LAST_NAMES[(globalIdx * 3 + d) % LAST_NAMES.length];
+                    String studentName = firstName + " " + lastName;
+                    String enrollmentNumber = String.format(Locale.US, "%s%d%03d", deptPrefix, year - 1, idx + 1);
+                    String semester = "Semester " + ((idx % 8) + 1);
+                    String category = CATEGORIES[globalIdx % CATEGORIES.length];
+
+                    int roomOrUnit = 101 + ((globalIdx * 7) % 40);
+                    String subject = buildSubject(category, deptPrefix, roomOrUnit, idx);
+                    String description = buildDescription(category, department, roomOrUnit, idx);
+
+                    // Spread dates across the past 60 days for realism
+                    Calendar cal = Calendar.getInstance();
+                    cal.add(Calendar.DAY_OF_YEAR, -(idx % 60));
+                    cal.set(Calendar.HOUR_OF_DAY, 9 + (idx % 9));
+                    cal.set(Calendar.MINUTE, (idx * 7) % 60);
+                    String complaintDate = dateFormat.format(cal.getTime());
+
+                    // Realistic status mix: ~35% Pending, ~25% In Progress, ~30% Resolved, ~10% Rejected
+                    int bucket = (globalIdx + idx) % 20;
+                    String status;
+                    if (bucket < 7) {
+                        status = STATUS_PENDING;
+                    } else if (bucket < 12) {
+                        status = STATUS_IN_PROGRESS;
+                    } else if (bucket < 18) {
+                        status = STATUS_RESOLVED;
+                    } else {
+                        status = STATUS_REJECTED;
+                    }
+
+                    ContentValues values = new ContentValues();
+                    values.put(COL_COMPLAINT_ID, complaintId);
+                    values.put(COL_STUDENT_NAME, studentName);
+                    values.put(COL_ENROLLMENT_NUMBER, enrollmentNumber);
+                    values.put(COL_DEPARTMENT, department);
+                    values.put(COL_SEMESTER, semester);
+                    values.put(COL_CATEGORY, category);
+                    values.put(COL_SUBJECT, subject);
+                    values.put(COL_DESCRIPTION, description);
+                    values.put(COL_COMPLAINT_DATE, complaintDate);
+                    values.put(COL_STATUS, status);
+                    db.insert(TABLE_COMPLAINTS, null, values);
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private int getMaxComplaintSequence(SQLiteDatabase db, String prefix) {
+        int maxSeq = 0;
         Cursor cursor = db.rawQuery(
                 "SELECT " + COL_COMPLAINT_ID + " FROM " + TABLE_COMPLAINTS
-                        + " WHERE " + COL_COMPLAINT_ID + " LIKE ? ORDER BY " + COL_ROW_ID + " DESC LIMIT 1",
+                        + " WHERE " + COL_COMPLAINT_ID + " LIKE ?",
                 new String[]{prefix + "%"});
-
         if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                String lastId = cursor.getString(0);
-                if (lastId != null && lastId.length() > prefix.length()) {
+            while (cursor.moveToNext()) {
+                String id = cursor.getString(0);
+                if (id != null && id.length() > prefix.length()) {
                     try {
-                        int lastNum = Integer.parseInt(lastId.substring(prefix.length()));
-                        nextNumber = lastNum + 1;
+                        int num = Integer.parseInt(id.substring(prefix.length()));
+                        if (num > maxSeq) {
+                            maxSeq = num;
+                        }
                     } catch (NumberFormatException ignored) {
-                        nextNumber = getTotalCount() + 1;
                     }
                 }
             }
             cursor.close();
         }
+        return maxSeq;
+    }
 
-        // Ensure uniqueness even if rows were manually modified
+    private int getDepartmentCountInternal(SQLiteDatabase db, String department) {
+        int count = 0;
+        Cursor cursor = db.rawQuery(
+                "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE " + COL_DEPARTMENT + " = ?",
+                new String[]{department});
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                count = cursor.getInt(0);
+            }
+            cursor.close();
+        }
+        return count;
+    }
+
+    private String buildSubject(String category, String deptCode, int unit, int idx) {
+        int variant = idx % 4;
+        switch (category) {
+            case "Classroom":
+                String[] cls = {
+                        "Projector not working in Room " + unit,
+                        "Broken bench desk in " + deptCode + " Room " + unit,
+                        "Whiteboard marker & duster missing (" + unit + ")",
+                        "AC cooling issue in lecture hall " + unit
+                };
+                return cls[variant];
+            case "Laboratory":
+                String[] lab = {
+                        "Lab " + (unit % 8 + 1) + " internet disconnection issue",
+                        "PC #" + (idx % 30 + 1) + " not booting in " + deptCode + " Lab",
+                        "Software license expired in Lab " + (unit % 6 + 1),
+                        "Mouse/keyboard faulty at workstation " + (idx % 25 + 1)
+                };
+                return lab[variant];
+            case "Library":
+                String[] lib = {
+                        "Shortage of reference books for " + deptCode,
+                        "Reading hall Wi-Fi slow on Floor " + (unit % 3 + 1),
+                        "Silent zone noise disturbance near Rack " + (unit % 10 + 1),
+                        "Request for extra exam hours in library"
+                };
+                return lib[variant];
+            case "Hostel":
+                String[] hos = {
+                        "Fan regulator broken in Hostel Room " + unit,
+                        "Mess food quality feedback (" + deptCode + " Wing)",
+                        "Window latch damaged in Room " + unit,
+                        "Hot water geyser issue on Floor " + (unit % 4 + 1)
+                };
+                return hos[variant];
+            case "Electricity":
+                String[] ele = {
+                        "Frequent power cut near Block " + (unit % 5 + 1),
+                        "Flickering tube light in Room " + unit,
+                        "Damaged charging socket in " + deptCode + " wing",
+                        "Corridor lights off after evening hours"
+                };
+                return ele[variant];
+            case "Water Supply":
+                String[] wat = {
+                        "Water cooler filter needs cleaning (Floor " + (unit % 4 + 1) + ")",
+                        "Low water pressure in Block " + (unit % 5 + 1) + " washroom",
+                        "Leaking tap near " + deptCode + " corridor",
+                        "Drinking water dispenser empty in Wing " + (unit % 3 + 1)
+                };
+                return wat[variant];
+            case "Cleanliness":
+                String[] cln = {
+                        "Washroom cleaning needed on Floor " + (unit % 4 + 1),
+                        "Overflowing dustbin near Room " + unit,
+                        "Corridor sweeping delayed in " + deptCode + " block",
+                        "Stained desks require sanitization (" + unit + ")"
+                };
+                return cln[variant];
+            case "Other":
+            default:
+                String[] oth = {
+                        "Notice board glass cracked in Block " + (unit % 5 + 1),
+                        "Parking space congestion near " + deptCode + " gate",
+                        "ID card scanner delay at main entrance",
+                        "Canteen seating shortage during lunch break"
+                };
+                return oth[variant];
+        }
+    }
+
+    private String buildDescription(String category, String department, int unit, int idx) {
+        return "Reported by a student of " + department + " regarding a " + category.toLowerCase(Locale.US)
+                + " issue near unit/room " + unit + " (ref #" + (idx + 1)
+                + "). Students are facing inconvenience during regular campus hours. "
+                + "Please inspect the location and update the complaint status once action is scheduled.";
+    }
+
+    /**
+     * Generates a unique Complaint ID in format CMP-YYYY-XXXX (e.g., CMP-2027-0601).
+     */
+    public String generateUniqueComplaintId() {
+        int year = Calendar.getInstance().get(Calendar.YEAR);
+        String prefix = "CMP-" + year + "-";
+        SQLiteDatabase db = this.getReadableDatabase();
+        int nextNumber = getMaxComplaintSequence(db, prefix) + 1;
+
         String candidate = String.format(Locale.US, "%s%04d", prefix, nextNumber);
         while (getComplaintById(candidate) != null) {
             nextNumber++;
@@ -171,8 +327,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     /**
      * Inserts a new complaint record into SQLite.
-     *
-     * @return true if insertion succeeded, false otherwise.
      */
     public boolean insertComplaint(Complaint complaint) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -246,10 +400,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Filters complaints for Admin Dashboard by search query (Complaint ID or Student Name),
-     * category, and status.
+     * Backwards-compatible 3-parameter filter.
      */
     public List<Complaint> filterComplaints(String searchQuery, String categoryFilter, String statusFilter) {
+        return filterComplaints(searchQuery, "All Departments", categoryFilter, statusFilter);
+    }
+
+    /**
+     * Filters complaints for Admin Dashboard by search query (Complaint ID or Student Name),
+     * department, category, and status.
+     */
+    public List<Complaint> filterComplaints(String searchQuery,
+                                            String departmentFilter,
+                                            String categoryFilter,
+                                            String statusFilter) {
         List<Complaint> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
@@ -260,17 +424,24 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             String like = "%" + searchQuery.trim() + "%";
             whereClause.append(" AND (")
                     .append(COL_COMPLAINT_ID).append(" LIKE ? OR ")
-                    .append(COL_STUDENT_NAME).append(" LIKE ?)");
+                    .append(COL_STUDENT_NAME).append(" LIKE ? OR ")
+                    .append(COL_ENROLLMENT_NUMBER).append(" LIKE ?)");
+            args.add(like);
             args.add(like);
             args.add(like);
         }
 
-        if (categoryFilter != null && !categoryFilter.isEmpty() && !categoryFilter.equals("All Categories")) {
+        if (departmentFilter != null && !departmentFilter.isEmpty() && !"All Departments".equals(departmentFilter)) {
+            whereClause.append(" AND ").append(COL_DEPARTMENT).append(" = ?");
+            args.add(departmentFilter);
+        }
+
+        if (categoryFilter != null && !categoryFilter.isEmpty() && !"All Categories".equals(categoryFilter)) {
             whereClause.append(" AND ").append(COL_CATEGORY).append(" = ?");
             args.add(categoryFilter);
         }
 
-        if (statusFilter != null && !statusFilter.isEmpty() && !statusFilter.equals("All")) {
+        if (statusFilter != null && !statusFilter.isEmpty() && !"All".equals(statusFilter)) {
             whereClause.append(" AND ").append(COL_STATUS).append(" = ?");
             args.add(statusFilter);
         }
@@ -337,6 +508,39 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
+     * Updates status in bulk for all complaints matching the selected department,
+     * category, and current status filter. Returns number of rows updated.
+     */
+    public int bulkUpdateStatus(String departmentFilter,
+                                String categoryFilter,
+                                String currentStatusFilter,
+                                String newStatus) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_STATUS, newStatus);
+
+        StringBuilder whereClause = new StringBuilder("1=1");
+        List<String> args = new ArrayList<>();
+
+        if (departmentFilter != null && !departmentFilter.isEmpty() && !"All Departments".equals(departmentFilter)) {
+            whereClause.append(" AND ").append(COL_DEPARTMENT).append(" = ?");
+            args.add(departmentFilter);
+        }
+
+        if (categoryFilter != null && !categoryFilter.isEmpty() && !"All Categories".equals(categoryFilter)) {
+            whereClause.append(" AND ").append(COL_CATEGORY).append(" = ?");
+            args.add(categoryFilter);
+        }
+
+        if (currentStatusFilter != null && !currentStatusFilter.isEmpty() && !"All".equals(currentStatusFilter)) {
+            whereClause.append(" AND ").append(COL_STATUS).append(" = ?");
+            args.add(currentStatusFilter);
+        }
+
+        return db.update(TABLE_COMPLAINTS, values, whereClause.toString(), args.toArray(new String[0]));
+    }
+
+    /**
      * Updates full complaint details (used by Admin Edit feature).
      */
     public boolean updateComplaint(Complaint complaint) {
@@ -369,26 +573,61 @@ public class DatabaseHelper extends SQLiteOpenHelper {
      * Returns total number of complaints.
      */
     public int getTotalCount() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_COMPLAINTS, null);
-        int count = 0;
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                count = cursor.getInt(0);
-            }
-            cursor.close();
-        }
-        return count;
+        return getSingleCount("SELECT COUNT(*) FROM " + TABLE_COMPLAINTS, null);
     }
 
     /**
      * Returns the count of complaints with the specified status.
      */
     public int getCountByStatus(String status) {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery(
+        return getSingleCount(
                 "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE " + COL_STATUS + " = ?",
                 new String[]{status});
+    }
+
+    /**
+     * Returns total complaints for a department (optionally filtered).
+     */
+    public int getCountByDepartment(String department) {
+        return getSingleCount(
+                "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE " + COL_DEPARTMENT + " = ?",
+                new String[]{department});
+    }
+
+    /**
+     * Returns count of complaints in a category (optionally scoped to a department).
+     */
+    public int getCountByCategory(String category, String departmentFilter) {
+        if (departmentFilter != null && !departmentFilter.isEmpty() && !"All Departments".equals(departmentFilter)) {
+            return getSingleCount(
+                    "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS
+                            + " WHERE " + COL_CATEGORY + " = ? AND " + COL_DEPARTMENT + " = ?",
+                    new String[]{category, departmentFilter});
+        }
+        return getSingleCount(
+                "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS + " WHERE " + COL_CATEGORY + " = ?",
+                new String[]{category});
+    }
+
+    /**
+     * Returns count of complaints in a category with a specific status (optionally scoped to a department).
+     */
+    public int getCountByCategoryAndStatus(String category, String status, String departmentFilter) {
+        if (departmentFilter != null && !departmentFilter.isEmpty() && !"All Departments".equals(departmentFilter)) {
+            return getSingleCount(
+                    "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS
+                            + " WHERE " + COL_CATEGORY + " = ? AND " + COL_STATUS + " = ? AND " + COL_DEPARTMENT + " = ?",
+                    new String[]{category, status, departmentFilter});
+        }
+        return getSingleCount(
+                "SELECT COUNT(*) FROM " + TABLE_COMPLAINTS
+                        + " WHERE " + COL_CATEGORY + " = ? AND " + COL_STATUS + " = ?",
+                new String[]{category, status});
+    }
+
+    private int getSingleCount(String sql, String[] args) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery(sql, args);
         int count = 0;
         if (cursor != null) {
             if (cursor.moveToFirst()) {

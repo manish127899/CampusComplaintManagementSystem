@@ -45,7 +45,12 @@
     <string name="stat_rejected_format">Rejected: %d</string>
     <string name="hint_admin_search">Search by Complaint ID or Student Name…</string>
     <string name="label_filter_category">Category</string>
+    <string name="label_filter_department">Department</string>
     <string name="label_filter_status">Status</string>
+    <string name="all_departments">All Departments</string>
+    <string name="section_manage_by_category">Manage by Category</string>
+    <string name="btn_bulk_update">Bulk Update Status</string>
+    <string name="btn_load_more">Load More Complaints</string>
     <string name="btn_clear_filters">Clear Filters</string>
     <string name="all_categories">All Categories</string>
     <string name="all_statuses">All</string>
@@ -116,6 +121,20 @@
     </string-array>
 
     <string-array name="departments">
+        <item>Computer Applications (BCA)</item>
+        <item>Master of Computer Applications (MCA)</item>
+        <item>Computer Science</item>
+        <item>Information Technology</item>
+        <item>Business Administration (BBA)</item>
+        <item>Commerce (B.Com)</item>
+        <item>Science (B.Sc)</item>
+        <item>Arts (B.A)</item>
+        <item>Engineering (B.Tech)</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="departments_filter">
+        <item>All Departments</item>
         <item>Computer Applications (BCA)</item>
         <item>Master of Computer Applications (MCA)</item>
         <item>Computer Science</item>
